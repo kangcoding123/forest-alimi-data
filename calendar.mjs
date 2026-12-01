@@ -117,6 +117,18 @@ function mainRules(forest, shared) {
   return general.filter((r) => lotteryForest || !/잔여/.test(r.label));
 }
 
+/**
+ * 월 추첨제 휴양림에서 달력 범위를 먼저 늘릴 수도 있는 규칙(추첨 신청 시작).
+ * 강씨봉·축령산은 추첨·우선예약이 시작되는 1일에 다음 달이 달력에 열리고(2026-12-01 확인),
+ * 안면도·용인 등은 잔여분 오픈 때 열린다. 같은 규칙으로는 둘을 가를 수 없어 둘 다 맞는 것으로 본다.
+ */
+function altRules(forest, shared) {
+  const all = [...(forest.use ? shared[forest.use].rules : []), ...(forest.rules ?? [])].filter((r) => !r.audience && r.kind !== 'once');
+  const general = all.filter((r) => r.method === 'first-come');
+  const lotteryForest = all.some((r) => r.method === 'lottery' && r.kind === 'monthly') && !general.some((r) => r.kind === 'weekly');
+  return lotteryForest ? all.filter((r) => r.method === 'lottery' && r.kind === 'monthly') : [];
+}
+
 /** 예측과 실제가 같은지. 실제가 더 길어도 그 사이가 전부 휴무일이면 같은 것으로 본다. */
 function sameRange(pred, actual, holidays) {
   if (pred === actual) return true;
@@ -160,6 +172,7 @@ await Promise.all(
           key,
           name: f.name,
           rules: mainRules(f, data.shared),
+          alt: altRules(f, data.shared),
           max: dates.at(-1) ?? null,
           cycle: info.RsrvtRgstnAvailVO?.rsrvtCycleTpeCd ?? null,
           holidays: new Set((info.hldtList ?? []).map((h) => h.dt)),
@@ -190,7 +203,7 @@ for (const r of results.sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
 
   // 1) 예약 범위가 늘어난 것을 봤다면 그 사이에 열리는 규칙이 있었는지 확인한다.
   if (before?.max && r.max !== before.max && prevAt) {
-    const expected = r.rules.find((rule) => {
+    const expected = [...r.rules, ...r.alt].find((rule) => {
       const t = lastOccurrence(rule, now);
       return t != null && t > prevAt - GRACE;
     });
@@ -210,17 +223,20 @@ for (const r of results.sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
   }
 
   // 3) 지금 열려 있어야 하는 마지막 날과 실제 달력
-  const preds = (asOf) => {
-    const list = r.rules.map((rule) => predictLast(rule, asOf)).filter(Boolean);
+  const preds = (asOf, rules = r.rules) => {
+    const list = rules.map((rule) => predictLast(rule, asOf)).filter(Boolean);
     return list.length ? list.sort().at(-1) : null;
   };
   const predNow = preds(now);
   const predEarly = preds(now - GRACE);
+  // 추첨 신청 시작에 달력이 먼저 열리는 휴양림이면 그 범위도 맞는 것으로 본다.
+  const altNow = r.alt.length ? preds(now, [...r.rules, ...r.alt]) : null;
+  const altEarly = r.alt.length ? preds(now - GRACE, [...r.rules, ...r.alt]) : null;
   if (!predNow) {
     unknown.push(`${r.name}: 달력은 ${nice(r.max)}까지 (일정표 문구 "${main?.target ?? '규칙 없음'}"로는 날짜를 계산할 수 없음)`);
     continue;
   }
-  if (sameRange(predNow, r.max, r.holidays) || (predEarly && sameRange(predEarly, r.max, r.holidays))) {
+  if ([predNow, predEarly, altNow, altEarly].some((pred) => pred && sameRange(pred, r.max, r.holidays))) {
     matched++;
     continue;
   }
