@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-20T02",
+  "updated": "2026-12-02",
   "shared": {
     "national": {
       "rules": [
@@ -169,7 +169,7 @@
     {"name":"옥전","type":"public","sido":"충북","sigungu":"제천시","hmpgId":"ID02030110","rules":[{"kind":"weekly","weekday":3,"hour":9,"minute":0,"target":"6주차 화요일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"}]},
     {"name":"소백산","type":"public","sido":"충북","sigungu":"단양군","hmpgId":"ID02030009","rules":[{"kind":"weekly","weekday":3,"hour":9,"minute":0,"target":"6주차 화요일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"}]},
     {"name":"소선암","type":"public","sido":"충북","sigungu":"단양군","hmpgId":"ID02030041","rules":[{"kind":"weekly","weekday":3,"hour":9,"minute":0,"target":"6주차 화요일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"}]},
-    {"name":"장령산","type":"public","sido":"충북","sigungu":"옥천군","hmpgId":"ID02030036","rules":[{"kind":"weekly","weekday":3,"hour":9,"minute":0,"target":"6주차 화요일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"},{"kind":"monthly","day":1,"hour":9,"minute":0,"endDay":7,"endHour":23,"endMinute":0,"label":"우선예약 시작","method":"first-come","audience":["resident:충북 옥천군"],"target":"충북 옥천군 주민 대상 · 다다음 달 숙박분"}],"note":"군민 사전예약: 매월 1~7일"},
+    {"name":"장령산","type":"public","sido":"충북","sigungu":"옥천군","hmpgId":"ID02030036","rules":[{"kind":"weekly","weekday":3,"hour":9,"minute":0,"target":"6주차 화요일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"},{"kind":"monthly","day":1,"hour":9,"minute":0,"endDay":7,"endHour":23,"endMinute":59,"label":"우선예약 시작","method":"first-come","audience":["resident:충북 옥천군"],"target":"충북 옥천군 주민 대상 · 다다음 달 숙박분"}],"note":"군민 사전예약: 매월 1~7일"},
     {"name":"안면도","type":"public","sido":"충남","sigungu":"태안군","hmpgId":"ID02030086","rules":[{"kind":"monthly","day":1,"hour":9,"minute":0,"endDay":4,"endHour":23,"endMinute":59,"target":"다음 달 숙박분","label":"월 추첨 신청 시작","method":"lottery","note":"발표 5일 10:00"},{"kind":"monthly","day":6,"hour":9,"minute":0,"target":"추첨 뒤 남은 다음 달 숙박분","label":"잔여분 선착순 오픈","method":"first-come"}]},
     {"name":"원산도","type":"public","sido":"충남","sigungu":"보령시","hmpgId":"ID02030130","rules":[{"kind":"monthly","day":1,"hour":9,"minute":0,"endDay":4,"endHour":23,"endMinute":59,"target":"다음 달 숙박분","label":"월 추첨 신청 시작","method":"lottery","note":"발표 5일 10:00"},{"kind":"monthly","day":6,"hour":9,"minute":0,"target":"추첨 뒤 남은 다음 달 숙박분","label":"잔여분 선착순 오픈","method":"first-come"}]},
     {"name":"성주산","type":"public","sido":"충남","sigungu":"보령시","hmpgId":"ID02030078","rules":[{"kind":"monthly","day":1,"hour":9,"minute":0,"target":"다음 달 말일 숙박분까지","label":"선착순 예약 오픈","method":"first-come"}]},
