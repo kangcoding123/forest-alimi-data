@@ -170,7 +170,9 @@ await pool(jobs, async (job) => {
 
 const previous = existsSync(SNAPSHOT) ? JSON.parse(readFileSync(SNAPSHOT, 'utf8')).pages : null;
 const failedLabels = failures.map((f) => f.split(':')[0]);
-const isFailed = (key) => failedLabels.some((label) => key.startsWith(label) || (label === '공지사항' && key.startsWith('공지')));
+// 작업 이름과 결과 키의 앞부분이 다른 것들. 여기 없으면 읽기 실패를 '사라짐'으로 잘못 보고한다(2026-12-13 이슈 8).
+const KEY_PREFIX = { 공지사항: '공지', '추첨 이용안내': '국립 공통 · 추첨 이용안내' };
+const isFailed = (key) => failedLabels.some((label) => key.startsWith(KEY_PREFIX[label] ?? label));
 
 const changes = [];
 if (previous) {
