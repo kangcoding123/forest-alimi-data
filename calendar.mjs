@@ -196,6 +196,8 @@ for (const r of results.sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
   const entry = { max: r.max, cycle: r.cycle, openings: before?.openings ?? [] };
   state.forests[r.key] = entry;
   if (!r.max) {
+    // 정기 오픈 규칙이 없는 곳(장기 휴관)은 빈 달력이 정상이다.
+    if (r.rules.length === 0) continue;
     problems.push({ key: r.key, name: r.name, kind: 'empty', text: '달력에 예약 가능한 날짜가 하나도 없습니다.' });
     continue;
   }
@@ -218,7 +220,7 @@ for (const r of results.sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
 
   // 2) 시스템이 알려 주는 주기(주 단위/월 단위)와 규칙의 종류
   const kinds = new Set(r.rules.map((rule) => rule.kind));
-  if ((r.cycle === 'WEEK' && !kinds.has('weekly')) || (r.cycle === 'MON' && !kinds.has('monthly'))) {
+  if (kinds.size > 0 && ((r.cycle === 'WEEK' && !kinds.has('weekly')) || (r.cycle === 'MON' && !kinds.has('monthly')))) {
     problems.push({ key: r.key, name: r.name, kind: 'cycle', text: `달력의 예약 주기는 ${r.cycle === 'WEEK' ? '주 단위' : '월 단위'}인데 일정표의 일반 오픈 규칙은 ${[...kinds].map((k) => (k === 'weekly' ? '주 단위' : '월 단위')).join('·') || '없음'}입니다.` });
   }
 
