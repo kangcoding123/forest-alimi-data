@@ -27,7 +27,10 @@ const AUDIENCE = /^(disabled|senior|multichild|voucher|resident:\S.*)$/;
 const RULE_KEYS = new Set([
   'kind', 'weekday', 'day', 'date', 'hour', 'minute', 'endDay', 'endDate', 'endHour', 'endMinute', 'label', 'target', 'method', 'note', 'audience',
 ]);
-const FOREST_KEYS = new Set(['name', 'type', 'sido', 'sigungu', 'operator', 'hmpgId', 'use', 'rules', 'note', 'verified']);
+// siteId: 숲나들e 휴양림 번호지만 앱의 예약 링크에만 쓴다(check.mjs가 예약정책 페이지를 읽지 않는다).
+// 국립은 정책이 '국립 공통'이라 따로 읽을 페이지가 없고, 사립 일부는 예약정책 페이지가 없다.
+const FOREST_KEYS = new Set(['name', 'type', 'sido', 'sigungu', 'operator', 'hmpgId', 'siteId', 'use', 'rules', 'note', 'verified']);
+const SITE_ID = /^[0-9A-Z]{4,12}$/;
 
 function checkRule(r, where) {
   const bad = (msg) => errors.push(`${where}: ${msg}`);
@@ -70,6 +73,8 @@ function check(data) {
     if (!isObj(f) || !isStr(f.name) || !isStr(f.sido)) { errors.push(`${where}: name/sido 누락`); continue; }
     for (const k of Object.keys(f)) if (!FOREST_KEYS.has(k)) errors.push(`${where}: 알 수 없는 항목 '${k}'`);
     if (!['national', 'public', 'private'].includes(f.type)) errors.push(`${where}: type '${f.type}'`);
+    for (const k of ['hmpgId', 'siteId']) if (f[k] !== undefined && !(isStr(f[k]) && SITE_ID.test(f[k]))) errors.push(`${where}: ${k} 형식 오류`);
+    if (f.hmpgId !== undefined && f.siteId !== undefined) errors.push(`${where}: hmpgId와 siteId를 함께 쓸 수 없음`);
     if (f.use !== undefined && !shared[f.use]) errors.push(`${where}: shared.${f.use} 없음`);
     if (f.rules !== undefined && !Array.isArray(f.rules)) errors.push(`${where}: rules가 배열이 아님`);
     (Array.isArray(f.rules) ? f.rules : []).forEach((r, i) => checkRule(r, `${where}[${i}]`));
