@@ -119,8 +119,8 @@ async function notices() {
     while ((m = re.exec(html))) {
       count++;
       const title = text(m[2]);
-      // 매달 올라오는 당첨 발표 알림은 일정 변경이 아니므로 뺀다.
-      if (/당첨\s*발표/.test(title)) continue;
+      // 매달 올라오는 당첨 발표·당첨 알림은 일정 변경이 아니므로 뺀다(2026-12-23 이슈 12: 제목이 '당첨 알림').
+      if (/당첨\s*(발표|알림)/.test(title)) continue;
       out[`공지 #${m[1]}`] = [title];
     }
     if (count === 0) throw new Error(`공지 목록('${word}')을 읽지 못함`);
