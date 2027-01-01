@@ -129,10 +129,22 @@ function altRules(forest, shared) {
   return lotteryForest ? all.filter((r) => r.method === 'lottery' && r.kind === 'monthly') : [];
 }
 
-/** 예측과 실제가 같은지. 실제가 더 길어도 그 사이가 전부 휴무일이면 같은 것으로 본다. */
+/**
+ * 정기 휴무일이 공휴일이라 휴무가 하루 밀린 경우인지.
+ * 예: 매주 화요일 휴무인데 2027-02-09(화)가 설 대체공휴일이라 2월 10일에 쉬면, '월요일 숙박분까지'가 화요일까지로 하루 길어진다.
+ * 앞뒤 주 같은 요일이 모두 휴무이고, 그날만 휴무가 아니며, 다음 날이 휴무일 때만 인정한다.
+ */
+function shiftedClosure(pred, actual, holidays) {
+  const at = fromYmd(actual);
+  return ymd(fromYmd(pred) + DAY) === actual && !holidays.has(actual) && holidays.has(ymd(at + DAY))
+    && holidays.has(ymd(at - 7 * DAY)) && holidays.has(ymd(at + 7 * DAY));
+}
+
+/** 예측과 실제가 같은지. 실제가 더 길어도 그 사이가 전부 휴무일이거나 휴무가 하루 밀린 것이면 같은 것으로 본다. */
 function sameRange(pred, actual, holidays) {
   if (pred === actual) return true;
   if (actual < pred) return false;
+  if (shiftedClosure(pred, actual, holidays)) return true;
   for (let t = fromYmd(pred) + DAY; ymd(t) <= actual; t += DAY) if (!holidays.has(ymd(t))) return false;
   return true;
 }
@@ -212,7 +224,9 @@ for (const r of results.sort((a, b) => a.name.localeCompare(b.name, 'ko'))) {
     if (r.max > before.max) {
       entry.openings = [...entry.openings, `${niceTime(prevAt)}~${niceTime(now)}: ${before.max}→${r.max}${expected ? ` (${when(expected)})` : ' (해당 규칙 없음)'}`].slice(-MAX_LOG);
       if (expected) openings.push({ name: r.name, group: `${nice(before.max)} → ${nice(r.max)} (${when(expected)} 규칙과 일치)` });
-      else problems.push({ key: r.key, name: r.name, kind: 'unexpected', once: true, text: `${niceTime(prevAt)}에서 ${niceTime(now)} 사이에 예약 가능한 마지막 날이 ${nice(before.max)} → ${nice(r.max)}로 늘었는데, 일정표에는 이 사이에 열리는 일정이 없습니다.` });
+      // 정기 오픈 규칙이 없는 곳(장기 휴관)은 휴관 중에도 숲나들e가 날짜 범위를 저절로 늘린다(2027-01-01 용봉산).
+      // 예약이 열린 것이 아니므로 어긋남으로 알리지 않는다. 아래 '계산할 수 없는 곳'에는 계속 적힌다.
+      else if (r.rules.length > 0) problems.push({ key: r.key, name: r.name, kind: 'unexpected', once: true, text: `${niceTime(prevAt)}에서 ${niceTime(now)} 사이에 예약 가능한 마지막 날이 ${nice(before.max)} → ${nice(r.max)}로 늘었는데, 일정표에는 이 사이에 열리는 일정이 없습니다.` });
     } else {
       problems.push({ key: r.key, name: r.name, kind: 'shrunk', once: true, text: `예약 가능한 마지막 날이 ${nice(before.max)} → ${nice(r.max)}로 줄었습니다.` });
     }
